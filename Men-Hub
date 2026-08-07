@@ -1,0 +1,61 @@
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local Workspace = game:GetService("Workspace")
+
+local LocalPlayer = Players.LocalPlayer
+
+---------------------------------------------------------
+-- Anti Lag Logic (aplicado automáticamente al ejecutar)
+---------------------------------------------------------
+local connection = nil
+
+local function applyAntiLag()
+    Lighting.GlobalShadows = false
+    Lighting.FogEnd = 9e9
+    Lighting.Brightness = 1
+    Lighting.EnvironmentDiffuseScale = 0
+    Lighting.EnvironmentSpecularScale = 0
+
+    for _, child in pairs(Lighting:GetChildren()) do
+        if child:IsA('BloomEffect') or child:IsA('BlurEffect') or child:IsA('SunRaysEffect') then
+            child.Enabled = false
+        end
+    end
+
+    for _, descendant in pairs(Workspace:GetDescendants()) do
+        if descendant:IsA('ParticleEmitter') then
+            descendant.Enabled = false
+        elseif descendant:IsA('Decal') then
+            descendant.Transparency = 1
+        elseif descendant:IsA('BasePart') then
+            descendant.Material = Enum.Material.Plastic
+            descendant.Reflectance = 0
+            descendant.CastShadow = false
+        end
+        if descendant:IsA('Accessory') then
+            descendant:Destroy()
+        end
+    end
+end
+
+-- Ejecuta el anti-lag de inmediato
+applyAntiLag()
+
+-- Mantiene el anti-lag aplicado a cualquier objeto nuevo que aparezca
+if connection then connection:Disconnect() end
+connection = Workspace.DescendantAdded:Connect(function(descendant)
+    if descendant:IsA('ParticleEmitter') then
+        descendant.Enabled = false
+    elseif descendant:IsA('Decal') then
+        descendant.Transparency = 1
+    elseif descendant:IsA('BasePart') then
+        descendant.Material = Enum.Material.Plastic
+        descendant.Reflectance = 0
+        descendant.CastShadow = false
+    end
+    if descendant:IsA('Accessory') then
+        descendant:Destroy()
+    end
+end)
+
+print("✅ she anti lag (auto) loaded!")
